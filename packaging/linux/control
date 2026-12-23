@@ -1,0 +1,13 @@
+Package: plasmid-studio
+Version: @VERSION@
+Section: science
+Priority: optional
+Architecture: @ARCH@
+Maintainer: Plasmid Studio <devel@plasmid-studio.local>
+Depends: libc6, libgl1, libx11-6, libxcb1, libxkbcommon0, libxkbcommon-x11-0, libwayland-client0
+Installed-Size: @SIZE@
+Description: Plasmid map and DNA sequence workbench
+ Circular and linear plasmid maps, an editable sequence view with
+ translation, features, primers, restriction enzyme analysis, ORF
+ finding, PCR, cloning and gel simulation. It reads GenBank, FASTA and
+ .dna sequence files and writes GenBank and FASTA.

@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=Plasmid Studio
+GenericName=Sequence editor
+Comment=Plasmid maps, sequences, features, enzymes and primers
+Exec=plasmid_studio %F
+Icon=plasmid-studio
+Terminal=false
+Categories=Science;Biology;Education;
+Keywords=dna;plasmid;sequence;cloning;primer;enzyme;feature;map;

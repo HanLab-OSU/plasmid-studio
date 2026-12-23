@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>local.plasmid_studio</id>
+  <name>Plasmid Studio</name>
+  <summary>Plasmid maps, sequences, features, enzymes and primers</summary>
+  <developer_name>Plasmid Studio</developer_name>
+  <metadata_license>CC0-1.0</metadata_license>
+  <launchable type="desktop-id">plasmid-studio.desktop</launchable>
+  <icon type="remote" width="512" height="512">plasmid-studio.png</icon>
+  <categories>
+    <category>Science</category>
+    <category>Biology</category>
+  </categories>
+  <description>
+    <p>Circular and linear plasmid maps with clickable features and primers,
+    an editable sequence view with translation, restriction enzyme analysis,
+    ORF finding, PCR, cloning and gel simulation.</p>
+    <p>The molecule it opens with is synthetic sample data.</p>
+  </description>
+  <url type="homepage">https://example.invalid/plasmid-studio</url>
+  <provides>
+    <binary>plasmid_studio</binary>
+  </provides>
+</component>
