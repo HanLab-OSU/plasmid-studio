@@ -1,0 +1,108 @@
+# Build Plasmid Studio for Linux, Windows and macOS on GitHub's own machines,
+# all at the same time, and attach the packages to a GitHub release.
+#
+# - Push a tag such as v1.0.1: builds that version and attaches the packages
+#   to its release (made if it doesn't exist yet).
+# - Actions tab -> Release builds -> Run workflow: builds on demand. Give a
+#   tag to attach the packages to that release; leave it empty to only build
+#   (the packages are then under the run's Artifacts).
+name: Release builds
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag to build and attach the packages to (empty = only build)
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: ${{ matrix.name }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # Ubuntu 22.04's older C library lets the Linux build run on 22.04 and newer
+          - name: linux
+            os: ubuntu-22.04
+          - name: windows
+            os: windows-latest
+          - name: macos
+            os: macos-latest
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.tag || github.ref }}
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.name == 'macos' && 'x86_64-apple-darwin,aarch64-apple-darwin' || '' }}
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Linux .deb and .tar.gz
+        if: matrix.name == 'linux'
+        run: sh packaging/release.sh
+
+      - name: Windows .zip and setup.exe
+        if: matrix.name == 'windows'
+        shell: pwsh
+        run: |
+          cargo build --release --locked
+          if (-not (Get-Command iscc.exe -ErrorAction SilentlyContinue)) {
+            choco install innosetup -y --no-progress
+            $env:Path += ";${env:ProgramFiles(x86)}\Inno Setup 6"
+          }
+          ./packaging/make-windows.ps1
+
+      - name: macOS .dmg (one app for Intel and Apple silicon)
+        if: matrix.name == 'macos'
+        run: |
+          cargo build --release --locked --target x86_64-apple-darwin
+          cargo build --release --locked --target aarch64-apple-darwin
+          mkdir -p target/release
+          lipo -create -output target/release/plasmid_studio \
+              target/x86_64-apple-darwin/release/plasmid_studio \
+              target/aarch64-apple-darwin/release/plasmid_studio
+          sh packaging/macos-bundle.sh
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: plasmid-studio-${{ matrix.name }}
+          path: |
+            dist/*.deb
+            dist/*.tar.gz
+            dist/*.zip
+            dist/*.exe
+            dist/*.dmg
+          if-no-files-found: error
+
+  release:
+    needs: build
+    if: github.ref_type == 'tag' || inputs.tag != ''
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: Attach the packages to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag || github.ref_name }}
+        run: |
+          cd dist
+          sha256sum -- * > SHA256SUMS
+          cat SHA256SUMS
+          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 ||
+            gh release create "$TAG" --repo "$GITHUB_REPOSITORY" \
+              --title "Plasmid Studio ${TAG#v}" --generate-notes
+          gh release upload "$TAG" --repo "$GITHUB_REPOSITORY" --clobber -- *

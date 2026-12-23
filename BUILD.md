@@ -92,10 +92,18 @@ itself are drawn for this project; nothing was taken from any other program.
 
 ## Building all three at once
 
-If this ever goes into a Git repository, a GitHub Actions job with
-`runs-on: [ubuntu-latest, windows-latest, macos-latest]` and a single
-`cargo build --release` step produces all three binaries per commit, with no
-extra setup.
+`.github/workflows/release.yml` builds Linux, Windows and macOS packages on
+GitHub's own machines in parallel:
+
+- push a version tag (`git tag v1.0.1 && git push origin v1.0.1`), and the
+  .deb, .tar.gz, Windows .zip and setup.exe and macOS .dmg are attached to
+  that release, with a `SHA256SUMS` file;
+- or open the repository's **Actions** tab, choose **Release builds** and
+  **Run workflow**: give a tag to attach the packages to that release, or leave
+  it empty to only build (the packages are then under the run's Artifacts).
+
+The Linux packages are built on Ubuntu 22.04 so they run on 22.04 and newer;
+the macOS app runs natively on both Intel and Apple-silicon Macs.
 
 ## Checking a build
 
