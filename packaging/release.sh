@@ -11,6 +11,22 @@ cd "$here"
 ver=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
 mkdir -p dist
 
+# Keep the builder's folders out of the release binaries. Rust records source
+# paths for panic messages, so without this the binaries contain the home
+# folder (from ~/.cargo) and the full path of this checkout. Each path is
+# rewritten to a neutral one. Cargo's encoded form, with \037 between flags,
+# copes with spaces in a path. Any RUSTFLAGS you set yourself are kept.
+us=$(printf '\037')
+remap="--remap-path-prefix=${CARGO_HOME:-$HOME/.cargo}=/cargo"
+remap="$remap$us--remap-path-prefix=${RUSTUP_HOME:-$HOME/.rustup}=/rustup"
+remap="$remap$us--remap-path-prefix=$here=/build"
+if [ -n "${RUSTFLAGS:-}" ]; then
+    for f in $RUSTFLAGS; do remap="$remap$us$f"; done
+fi
+CARGO_ENCODED_RUSTFLAGS="$remap"
+export CARGO_ENCODED_RUSTFLAGS
+unset RUSTFLAGS
+
 cargo build --release
 
 case "$(uname -s)" in
