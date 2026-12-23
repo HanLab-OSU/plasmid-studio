@@ -33,8 +33,10 @@ jobs:
             os: ubuntu-22.04
           - name: windows
             os: windows-latest
+          # Intel Mac: GitHub's Apple-silicon Macs were often too busy to start a
+          # job at all. It still builds both chips, so the app is universal.
           - name: macos
-            os: macos-latest
+            os: macos-15-intel
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v7
