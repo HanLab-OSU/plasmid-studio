@@ -1,5 +1,5 @@
-# Make the Windows releases from Windows: a portable .zip and, when Inno
-# Setup is installed, a setup.exe. Run from the app folder:
+# Build the release .exe and make the Windows releases from it: a portable
+# .zip and, when Inno Setup is installed, a setup.exe. Run from the app folder:
 #
 #     packaging\make-windows.ps1
 $ErrorActionPreference = "Stop"
@@ -10,7 +10,37 @@ $bin = "$here\target\release\plasmid_studio.exe"
 $dist = "$here\dist"
 New-Item -ItemType Directory -Force -Path $dist | Out-Null
 
-if (-not (Test-Path $bin)) { cargo build --release }
+# Keep the builder's folders out of the .exe, as clean-paths.sh does on Linux
+# and macOS: Rust records source paths for panic messages, so without this the
+# .exe contains the user folder (from .cargo) and the full path of this
+# checkout. Each is rewritten to a neutral path. Cargo's encoded form, with
+# character 0x1f between flags, copes with spaces in a path. Any RUSTFLAGS
+# you set yourself are kept.
+$cargoHome = if ($env:CARGO_HOME) { $env:CARGO_HOME } else { Join-Path $env:USERPROFILE ".cargo" }
+$rustupHome = if ($env:RUSTUP_HOME) { $env:RUSTUP_HOME } else { Join-Path $env:USERPROFILE ".rustup" }
+$flags = @(
+    "--remap-path-prefix=$cargoHome=/cargo",
+    "--remap-path-prefix=$rustupHome=/rustup",
+    "--remap-path-prefix=$here=/build"
+)
+if ($env:RUSTFLAGS) {
+    $flags += $env:RUSTFLAGS -split '\s+' | Where-Object { $_ }
+}
+# set only for this build, then put back what the PowerShell window had
+$savedEncoded = $env:CARGO_ENCODED_RUSTFLAGS
+$savedFlags = $env:RUSTFLAGS
+$env:CARGO_ENCODED_RUSTFLAGS = $flags -join [char]0x1f
+Remove-Item Env:RUSTFLAGS -ErrorAction SilentlyContinue
+
+Push-Location $here
+try {
+    cargo build --release
+    if ($LASTEXITCODE -ne 0) { throw "cargo build failed" }
+} finally {
+    Pop-Location
+    $env:CARGO_ENCODED_RUSTFLAGS = $savedEncoded
+    $env:RUSTFLAGS = $savedFlags
+}
 
 # the portable build: the program and its icon, nothing to install
 $stage = Join-Path $env:TEMP "plasmid-studio-$ver"

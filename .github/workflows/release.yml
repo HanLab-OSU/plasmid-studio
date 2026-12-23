@@ -55,7 +55,6 @@ jobs:
         if: matrix.name == 'windows'
         shell: pwsh
         run: |
-          cargo build --release --locked
           if (-not (Get-Command iscc.exe -ErrorAction SilentlyContinue)) {
             choco install innosetup -y --no-progress
             $env:Path += ";${env:ProgramFiles(x86)}\Inno Setup 6"
@@ -64,14 +63,8 @@ jobs:
 
       - name: macOS .dmg (one app for Intel and Apple silicon)
         if: matrix.name == 'macos'
-        run: |
-          cargo build --release --locked --target x86_64-apple-darwin
-          cargo build --release --locked --target aarch64-apple-darwin
-          mkdir -p target/release
-          lipo -create -output target/release/plasmid_studio \
-              target/x86_64-apple-darwin/release/plasmid_studio \
-              target/aarch64-apple-darwin/release/plasmid_studio
-          sh packaging/macos-bundle.sh
+        # both Mac targets are installed above, so the script builds a universal app
+        run: sh packaging/macos-bundle.sh
 
       - uses: actions/upload-artifact@v7
         with:

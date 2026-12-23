@@ -1,20 +1,39 @@
 #!/bin/sh
-# Wrap the release binary in a double-clickable macOS application bundle and
-# put that in a disk image. Run on a Mac, from the app/ folder:
+# Build the release binary, wrap it in a double-clickable macOS application
+# bundle and put that in a disk image. Run on a Mac, from the app/ folder:
 #
-#     cargo build --release && packaging/macos-bundle.sh
+#     packaging/macos-bundle.sh
+#
+# With both Mac targets installed (rustup target add x86_64-apple-darwin
+# aarch64-apple-darwin) the app runs natively on Intel and Apple silicon;
+# otherwise it is built for this Mac's own chip.
 set -eu
 
 here=$(cd "$(dirname "$0")/.." && pwd)
 name="Plasmid Studio"
 ver=$(sed -n 's/^version = "\(.*\)"/\1/p' "$here/Cargo.toml" | head -1)
-bin="$here/target/release/plasmid_studio"
 app="$here/dist/$name.app"
 dmg="$here/dist/plasmid-studio-$ver-macos.dmg"
 
-if [ ! -x "$bin" ]; then
-    echo "Build it first:  cargo build --release" >&2
-    exit 1
+# rewrite this machine's paths out of the binary (see clean-paths.sh)
+. "$here/packaging/clean-paths.sh"
+cd "$here"
+
+targets=$(rustup target list --installed 2>/dev/null || true)
+if printf '%s\n' "$targets" | grep -qx x86_64-apple-darwin &&
+   printf '%s\n' "$targets" | grep -qx aarch64-apple-darwin; then
+    cargo build --release --target x86_64-apple-darwin
+    cargo build --release --target aarch64-apple-darwin
+    bin="$here/target/universal/plasmid_studio"
+    mkdir -p "$here/target/universal"
+    lipo -create -output "$bin" \
+        "$here/target/x86_64-apple-darwin/release/plasmid_studio" \
+        "$here/target/aarch64-apple-darwin/release/plasmid_studio"
+    echo "built for Intel and Apple silicon"
+else
+    cargo build --release
+    bin="$here/target/release/plasmid_studio"
+    echo "built for this Mac's chip only (add both Mac targets for a universal app)"
 fi
 
 rm -rf "$app"

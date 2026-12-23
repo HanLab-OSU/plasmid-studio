@@ -26,7 +26,13 @@ Build **on a Windows machine** — that is the simple, reliable route:
     target\release\plasmid_studio.exe
 
 The .exe is self-contained and opens without a console window. To hand it to
-someone, zip the .exe on its own; no installer is required.
+someone, run the helper instead, in PowerShell:
+
+    packaging\make-windows.ps1
+
+It builds the .exe and makes `dist\plasmid-studio-<version>-windows-x64.zip`,
+plus an installer when Inno Setup is installed (see below). It also keeps
+your user folder and this folder's path out of the .exe.
 
 Cross-building from Linux also works if you prefer:
 
@@ -45,17 +51,13 @@ For a double-clickable app, run the helper next to this file:
 
     packaging/macos-bundle.sh
 
-It makes `dist/Plasmid Studio.app` and a disk image next to it, which you can
-drag into Applications.
-On an Apple-silicon Mac add `--target aarch64-apple-darwin`; for one build
-that runs on both chips:
+It builds the app and makes `dist/plasmid-studio-<version>-macos.dmg`, which
+you can open and drag into Applications. It also keeps your home folder and
+this folder's path out of the program. To make one app that runs natively on
+both Intel and Apple-silicon Macs, install both Mac targets once; the helper
+then builds for both and joins them:
 
     rustup target add x86_64-apple-darwin aarch64-apple-darwin
-    cargo build --release --target x86_64-apple-darwin
-    cargo build --release --target aarch64-apple-darwin
-    lipo -create -output plasmid_studio \
-        target/x86_64-apple-darwin/release/plasmid_studio \
-        target/aarch64-apple-darwin/release/plasmid_studio
 
 macOS will warn the first time that the app is from an unidentified
 developer; right-click it and choose Open, or sign it with an Apple Developer
