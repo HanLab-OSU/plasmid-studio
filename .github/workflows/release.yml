@@ -100,6 +100,13 @@ jobs:
           TAG: ${{ inputs.tag || github.ref_name }}
         run: |
           cd dist
+          # Copies without the version in the name, so links to
+          # .../releases/latest/download/<name> always give the newest build
+          ver="${TAG#v}"
+          for f in *; do
+            fixed=$(printf '%s' "$f" | sed -e "s/-$ver-/-/" -e "s/_${ver}_/_/")
+            if [ "$fixed" != "$f" ]; then cp -- "$f" "$fixed"; fi
+          done
           sha256sum -- * > SHA256SUMS
           cat SHA256SUMS
           gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 ||

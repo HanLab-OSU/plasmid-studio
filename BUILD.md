@@ -97,7 +97,10 @@ GitHub's own machines in parallel:
 
 - push a version tag (`git tag v1.0.1 && git push origin v1.0.1`), and the
   .deb, .tar.gz, Windows .zip and setup.exe and macOS .dmg are attached to
-  that release, with a `SHA256SUMS` file;
+  that release, with a `SHA256SUMS` file. Each package is also attached a
+  second time without the version in its name (`plasmid-studio-macos.dmg`,
+  …), which is what the README's
+  `releases/latest/download/…` links point to;
 - or open the repository's **Actions** tab, choose **Release builds** and
   **Run workflow**: give a tag to attach the packages to that release, or leave
   it empty to only build (the packages are then under the run's Artifacts).

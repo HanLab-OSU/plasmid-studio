@@ -14,23 +14,23 @@ A desktop workbench for plasmid maps, sequences and cloning, written in Rust.
 
 ## Download
 
-Ready-to-run packages for version 1.0.0 (newer versions, if any, are on the
-[Releases page](https://github.com/HanLab-OSU/plasmid-studio/releases/latest)):
+Ready-to-run packages of the latest version (release notes and older versions
+are on the [Releases page](https://github.com/HanLab-OSU/plasmid-studio/releases)):
 
 | System | Download |
 | --- | --- |
-| Windows (64-bit) | [Installer (.exe)](https://github.com/HanLab-OSU/plasmid-studio/releases/download/v1.0.0/plasmid-studio-1.0.0-windows-setup.exe) · [Portable (.zip)](https://github.com/HanLab-OSU/plasmid-studio/releases/download/v1.0.0/plasmid-studio-1.0.0-windows-x64.zip) |
-| macOS 10.15+ (Intel and Apple silicon) | [Disk image (.dmg)](https://github.com/HanLab-OSU/plasmid-studio/releases/download/v1.0.0/plasmid-studio-1.0.0-macos.dmg) |
-| Linux (Ubuntu 22.04+, Debian) | [Installer (.deb)](https://github.com/HanLab-OSU/plasmid-studio/releases/download/v1.0.0/plasmid-studio_1.0.0_amd64.deb) · [No install (.tar.gz)](https://github.com/HanLab-OSU/plasmid-studio/releases/download/v1.0.0/plasmid-studio-1.0.0-linux-amd64.tar.gz) |
+| Windows (64-bit) | [Installer (.exe)](https://github.com/HanLab-OSU/plasmid-studio/releases/latest/download/plasmid-studio-windows-setup.exe) · [Portable (.zip)](https://github.com/HanLab-OSU/plasmid-studio/releases/latest/download/plasmid-studio-windows-x64.zip) |
+| macOS 10.15+ (Intel and Apple silicon) | [Disk image (.dmg)](https://github.com/HanLab-OSU/plasmid-studio/releases/latest/download/plasmid-studio-macos.dmg) |
+| Linux (Ubuntu 22.04+, Debian) | [Installer (.deb)](https://github.com/HanLab-OSU/plasmid-studio/releases/latest/download/plasmid-studio_amd64.deb) · [No install (.tar.gz)](https://github.com/HanLab-OSU/plasmid-studio/releases/latest/download/plasmid-studio-linux-amd64.tar.gz) |
 
 The app isn't code-signed yet, so the first launch needs one extra click:
 
 - **Windows:** if "Windows protected your PC" appears, choose **More info**, then **Run anyway**.
 - **macOS:** right-click Plasmid Studio in Applications and choose **Open**, then **Open** again.
-- **Linux:** install the .deb with `sudo apt install ./plasmid-studio_1.0.0_amd64.deb`.
+- **Linux:** install the .deb with `sudo apt install ./plasmid-studio_amd64.deb`.
 
 Checksums for every file are in
-[SHA256SUMS](https://github.com/HanLab-OSU/plasmid-studio/releases/download/v1.0.0/SHA256SUMS).
+[SHA256SUMS](https://github.com/HanLab-OSU/plasmid-studio/releases/latest/download/SHA256SUMS).
 
 ## Build from source
 
