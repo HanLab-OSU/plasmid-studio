@@ -23,10 +23,15 @@ are on the [Releases page](https://github.com/HanLab-OSU/plasmid-studio/releases
 | macOS 10.15+ (Intel and Apple silicon) | [Disk image (.dmg)](https://github.com/HanLab-OSU/plasmid-studio/releases/latest/download/plasmid-studio-macos.dmg) |
 | Linux (Ubuntu 22.04+, Debian) | [Installer (.deb)](https://github.com/HanLab-OSU/plasmid-studio/releases/latest/download/plasmid-studio_amd64.deb) · [No install (.tar.gz)](https://github.com/HanLab-OSU/plasmid-studio/releases/latest/download/plasmid-studio-linux-amd64.tar.gz) |
 
-The app isn't code-signed yet, so the first launch needs one extra click:
+The app isn't code-signed yet, so the first launch needs one extra step:
 
 - **Windows:** if "Windows protected your PC" appears, choose **More info**, then **Run anyway**.
-- **macOS:** right-click Plasmid Studio in Applications and choose **Open**, then **Open** again.
+- **macOS:** after dragging Plasmid Studio into Applications, run this in a command line (Terminal) first:
+
+  ```
+  xattr -dr com.apple.quarantine "/Applications/Plasmid Studio.app"
+  ```
+
 - **Linux:** install the .deb with `sudo apt install ./plasmid-studio_amd64.deb`.
 
 Checksums for every file are in
