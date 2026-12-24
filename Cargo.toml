@@ -1,6 +1,6 @@
 [package]
 name = "plasmid_studio"
-version = "1.0.0"
+version = "1.0.1"
 edition = "2021"
 description = "A plasmid map, sequence and cloning workbench"
 # Linux, Windows and macOS all build from this one source tree: see BUILD.md
