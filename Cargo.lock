@@ -2341,6 +2341,8 @@ version = "1.0.0"
 dependencies = [
  "eframe",
  "image",
+ "objc2 0.6.5",
+ "objc2-foundation 0.3.2",
  "quick-xml 0.37.5",
  "rfd",
  "serde",

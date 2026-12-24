@@ -3,6 +3,8 @@
 mod bio;
 mod enzymes;
 mod filebrowser;
+#[cfg(target_os = "macos")]
+mod mac_open;
 mod mapview;
 mod panels;
 mod seqview;
@@ -954,6 +956,11 @@ impl eframe::App for App {
         }
         self.frames += 1;
 
+        #[cfg(target_os = "macos")]
+        for p in mac_open::take() {
+            self.load_path(p);
+        }
+
         self.handle_keys(ctx);
         if self.docs.is_empty() {
             self.docs.push(Doc::new(Dna::default()));
@@ -1658,11 +1665,19 @@ fn main() -> eframe::Result<()> {
         viewport,
         ..Default::default()
     };
+    // Finder's "Open With" and double-click send files as an Apple Event, not
+    // on the command line
+    #[cfg(target_os = "macos")]
+    if !headless {
+        mac_open::install();
+    }
     eframe::run_native(
         "Plasmid Studio",
         options,
         Box::new(move |cc| {
             let mut app = App::new(cc, shot);
+            #[cfg(target_os = "macos")]
+            mac_open::set_context(&cc.egui_ctx);
             for p in &open_paths {
                 match App::read_file(p) {
                     Ok(list) => {
